@@ -1,6 +1,6 @@
-package com.meerkatgramv2auth.global.responses;
+package com.meerkatgramv2auth.global.response;
 
-import com.meerkatgramv2auth.global.responses.constant.CustomResponseCode;
+import com.meerkatgramv2auth.global.response.constant.CustomResponseCode;
 
 public record BaseResponse<T>(
     String code

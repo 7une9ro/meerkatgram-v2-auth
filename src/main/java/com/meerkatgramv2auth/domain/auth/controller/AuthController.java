@@ -1,7 +1,9 @@
 package com.meerkatgramv2auth.domain.auth.controller;
 
 import com.meerkatgramv2auth.domain.auth.request.LoginRequestDTO;
-import com.meerkatgramv2auth.global.responses.BaseResponse;
+import com.meerkatgramv2auth.domain.auth.response.AuthResponseDTO;
+import com.meerkatgramv2auth.domain.auth.service.AuthService;
+import com.meerkatgramv2auth.global.response.BaseResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -18,11 +20,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private final AuthService authService;
+
     @PostMapping("/login")
-    public ResponseEntity<BaseResponse<Void>> login(
+    public ResponseEntity<BaseResponse<AuthResponseDTO>> login(
         @Valid @RequestBody LoginRequestDTO loginRequestDTO,
         HttpServletResponse response
     ) {
-        return ResponseEntity.ok(BaseResponse.success());
+        return ResponseEntity.ok(BaseResponse.success(authService.login(response, loginRequestDTO)));
     }
 }

@@ -1,4 +1,4 @@
-package com.meerkatgramv2auth.global.responses.constant;
+package com.meerkatgramv2auth.global.response.constant;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
