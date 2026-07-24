@@ -42,6 +42,9 @@ dependencies {
     // SpringDoc Openapi (Swagger)
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
 
+    // Minio SDK
+    implementation "io.minio:minio:8.6.0"
+
     // Lombok
     implementation 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
