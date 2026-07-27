@@ -2,9 +2,11 @@ package com.meerkatgramv2auth.domain.auth.service;
 
 import com.meerkatgramv2auth.domain.auth.repository.AuthRepository;
 import com.meerkatgramv2auth.domain.auth.request.LoginRequestDTO;
+import com.meerkatgramv2auth.domain.auth.request.RegistrationRequestDTO;
 import com.meerkatgramv2auth.domain.auth.response.AuthResponseDTO;
 import com.meerkatgramv2auth.domain.user.entity.User;
 import com.meerkatgramv2auth.global.cookie.CookieManager;
+import com.meerkatgramv2auth.global.error.custom.DuplicatedRecordException;
 import com.meerkatgramv2auth.global.error.custom.InvalidTokenException;
 import com.meerkatgramv2auth.global.error.custom.NotRegisteredException;
 import com.meerkatgramv2auth.global.jwt.JwtProvider;
@@ -87,5 +89,19 @@ public class AuthService {
 
         // Cookie에 저장한 Refresh Token 파기
         cookieManager.removeRefreshTokenToCookie(response);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void registration(RegistrationRequestDTO registrationRequestDTO) {
+        User user = authRepository.findByEmail(registrationRequestDTO.email())
+                .orElseThrow(() -> new DuplicatedRecordException("이미 회원가입된 회원입니다."));
+
+        User newUser = new User();
+        newUser.setEmail(registrationRequestDTO.email());
+        newUser.setPassword(passwordEncoder.encode(registrationRequestDTO.password()));
+        newUser.setNick(registrationRequestDTO.nick());
+        newUser.setProfile(registrationRequestDTO.profile());
+
+        authRepository.save(newUser);
     }
 }

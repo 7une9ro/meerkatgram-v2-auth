@@ -1,6 +1,7 @@
 package com.meerkatgramv2auth.domain.auth.controller;
 
 import com.meerkatgramv2auth.domain.auth.request.LoginRequestDTO;
+import com.meerkatgramv2auth.domain.auth.request.RegistrationRequestDTO;
 import com.meerkatgramv2auth.domain.auth.response.AuthResponseDTO;
 import com.meerkatgramv2auth.domain.auth.service.AuthService;
 import com.meerkatgramv2auth.global.config.openapi.CustomApiResponse;
@@ -30,6 +31,12 @@ public class AuthController {
     private final AuthService authService;
 
     @Operation(summary = "로그인 처리", description = "이메일과 비밀번호로 로그인")
+    @CustomApiResponse(value = {
+        CustomResponseCode.NOT_REGISTERED_ERROR,
+        CustomResponseCode.INVALID_PARAMETER_ERROR,
+        CustomResponseCode.DB_ERROR,
+        CustomResponseCode.SYSTEM_ERROR
+    })
     @SecurityRequirements
     @PostMapping("/login")
     public ResponseEntity<BaseResponse<AuthResponseDTO>> login(
@@ -70,5 +77,20 @@ public class AuthController {
         HttpServletResponse response
     ) {
         return ResponseEntity.ok(BaseResponse.success(authService.reissue(request, response)));
+    }
+
+    @Operation(summary = "회원가입 처리", description = "회원가입")
+    @CustomApiResponse(value = {
+            CustomResponseCode.INVALID_PARAMETER_ERROR,
+            CustomResponseCode.DB_ERROR,
+            CustomResponseCode.SYSTEM_ERROR
+    })
+    @SecurityRequirements
+    @PostMapping("/registration")
+    public ResponseEntity<BaseResponse<Void>> registration(
+            @Valid @RequestBody RegistrationRequestDTO registrationRequestDTO
+    ) {
+        authService.registration(registrationRequestDTO);
+        return ResponseEntity.ok(BaseResponse.success());
     }
 }
