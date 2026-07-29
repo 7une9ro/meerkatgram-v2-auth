@@ -93,8 +93,8 @@ public class AuthService {
 
     @Transactional(rollbackFor = Exception.class)
     public void registration(RegistrationRequestDTO registrationRequestDTO) {
-        User user = authRepository.findByEmail(registrationRequestDTO.email())
-                .orElseThrow(() -> new DuplicatedRecordException("이미 회원가입된 회원입니다."));
+        if (authRepository.existsByEmail(registrationRequestDTO.email()))
+            throw new DuplicatedRecordException("이미 회원가입된 유저입니다.");
 
         User newUser = new User();
         newUser.setEmail(registrationRequestDTO.email());
