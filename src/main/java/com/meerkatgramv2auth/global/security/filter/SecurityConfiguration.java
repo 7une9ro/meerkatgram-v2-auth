@@ -1,5 +1,7 @@
 package com.meerkatgramv2auth.global.security.filter;
 
+import com.meerkatgramv2auth.global.security.oauth2.DelegatingOAuth2UserService;
+import com.meerkatgramv2auth.global.security.oauth2.OAuth2SuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,7 +27,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity httpSecurity, HeaderAuthenticationFilter headerAuthenticationFilter) {
+    public SecurityFilterChain filterChain(HttpSecurity httpSecurity, HeaderAuthenticationFilter headerAuthenticationFilter, DelegatingOAuth2UserService delegatingOAuth2UserService, OAuth2SuccessHandler oAuth2SuccessHandler) {
         return httpSecurity
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // 세션 비활성화
             .httpBasic(AbstractHttpConfigurer::disable) // 화면 생성 비활성화
@@ -33,6 +35,18 @@ public class SecurityConfiguration {
             .csrf(AbstractHttpConfigurer::disable) // CSRF 토큰 인증 비활성화
             .addFilterBefore(headerAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(request -> request.anyRequest().permitAll()) // 인증 여부와 무관하게 모든 요청 통과
+            .oauth2Login(oauth2 -> oauth2
+                // 기본 경로 설정
+                .authorizationEndpoint(endpoint -> endpoint.baseUri("/api/auth/oauth2/authorization"))
+                // 리다이렉트 경로 설정
+                .redirectionEndpoint(endpoint -> endpoint.baseUri("/api/auth/oauth2/callback/*"))
+                // Provider 라우팅 처리 서비스 등록
+                .userInfoEndpoint(userInfo ->
+                    userInfo.userService(delegatingOAuth2UserService)
+                )
+                .successHandler(oAuth2SuccessHandler) // 성공 핸들러 등록
+                // .failureHandler() // 실패 핸들러 등록
+            )
             .build();
     }
 }
