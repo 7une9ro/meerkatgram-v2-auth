@@ -2,7 +2,7 @@ package com.meerkatgramv2auth.global.jwt;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "security.jwt")
+@ConfigurationProperties(prefix = "jwt")
 public record JwtConfig(
     boolean secure
     , String issuer

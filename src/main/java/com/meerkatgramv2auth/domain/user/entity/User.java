@@ -1,14 +1,12 @@
 package com.meerkatgramv2auth.domain.user.entity;
 
+import com.meerkatgramv2auth.global.entity.BaseTimeEntity;
 import com.meerkatgramv2auth.global.security.constant.ProviderPolicy;
 import com.meerkatgramv2auth.global.security.constant.RolePolicy;
-import com.meerkatgramv2auth.global.entity.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.sql.Types;
@@ -18,7 +16,9 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class) // 엔티티의 이벤트 리스터 지정
 @Table(name = "users") // 테이블명 매핑
 @SQLDelete(sql = "UPDATE users SET deleted_at = NOW() where id = ?")
-@SQLRestriction("deleted_at IS NULL") // 엔티티 조회 시 항상 특정 조건을 추가하도록 지정
+// @SQLRestriction("deleted_at IS NULL") // 엔티티 조회 시 항상 특정 조건을 추가하도록 지정
+@FilterDef(name = "softDelete")
+@Filter(name = "softDelete", condition = "deleted_at IS NULL")
 @Getter
 @Setter
 public class User extends BaseTimeEntity {
