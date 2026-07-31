@@ -7,9 +7,9 @@ import com.meerkatgramv2auth.domain.auth.response.AuthResponseDTO;
 import com.meerkatgramv2auth.domain.user.entity.User;
 import com.meerkatgramv2auth.global.config.jpa.JPAWithDeleted;
 import com.meerkatgramv2auth.global.cookie.CookieManager;
-import com.meerkatgramv2auth.global.error.custom.DuplicatedRecordException;
-import com.meerkatgramv2auth.global.error.custom.InvalidTokenException;
-import com.meerkatgramv2auth.global.error.custom.NotRegisteredException;
+import com.meerkatgramv2auth.global.error.custom.business.DuplicatedResourceException;
+import com.meerkatgramv2auth.global.error.custom.business.InvalidTokenException;
+import com.meerkatgramv2auth.global.error.custom.business.NotRegisteredException;
 import com.meerkatgramv2auth.global.jwt.JwtProvider;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -96,7 +96,7 @@ public class AuthService {
     @Transactional(rollbackFor = Exception.class)
     public void registration(RegistrationRequestDTO registrationRequestDTO) {
         if (authRepository.existsByEmail(registrationRequestDTO.email()))
-            throw new DuplicatedRecordException("이미 회원가입된 유저입니다.");
+            throw new DuplicatedResourceException("이미 회원가입된 유저입니다.");
 
         User newUser = new User();
         newUser.setEmail(registrationRequestDTO.email());
