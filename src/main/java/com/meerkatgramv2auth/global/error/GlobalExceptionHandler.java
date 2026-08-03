@@ -88,7 +88,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<BaseResponse<Void>> handle(DuplicateKeyException e) {
         log.error("DB 에러", e);
-        return this.generateErrorResponse(CustomResponseCode.DB_DUPLICATED_KET_ERROR);
+        return this.generateErrorResponse(CustomResponseCode.DB_DUPLICATED_KEY_ERROR);
     }
 
     @ExceptionHandler(DataAccessException.class)

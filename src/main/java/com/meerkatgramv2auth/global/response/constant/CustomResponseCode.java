@@ -26,7 +26,7 @@ public enum CustomResponseCode {
     , NOT_FOUND_ERROR(HttpStatus.NOT_FOUND, "E50")
     // DB 관련
     , DB_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E80")
-    , DB_DUPLICATED_KET_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E80")
+    , DB_DUPLICATED_KEY_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E80")
     // 시스템 에러
     , SYSTEM_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E99")
     ;
