@@ -11,6 +11,11 @@ on:
 env:
   # ghcr.io에 올릴 이미지명 설정
   IMAGE_NAME: auth-app
+  # 해당 매니페스트 레파지토리의 경로
+  MANIFEST_PATH: auth-service
+  # 매니페스트에 올릴 대상 레포
+  MANIFEST_REPOSITORY: 7une9ro/msa4-k8s-manifest
+  MANIFEST_WORK_DIR: manifests
 
 # 해당 워크플로우가 실행 중 GITHUB_TOKEN에 부여할 권한 설정
 permissions:
@@ -43,4 +48,22 @@ jobs:
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME
           docker build -t $IMAGE:$GITHUB_RUN_NUMBER .
           docker push $IMAGE:$GITHUB_RUN_NUMBER
-# TODO: 추후 k8s manifest 작성시, 추가 작업 필요
+      # 다른 레포지토리(msa4-k8s-manifest)를 추가로 내려받기 위해 Checkout
+      - name: Checkout msa4-k8s-manifest
+        uses: actions/checkout@v7
+        with:
+          # pull 받을 대상 레포
+          repository: ${{ env.MANIFEST_REPOSITORY }}
+          # 현재 작업 중인 레포지토리와 다르므로 별도로 생성한 매니페스트 레포지토리의 토큰을 세팅
+          token: ${{ secrets.MSA4_MANIFEST_REPO_TOKEN }}
+          # 레포지토리를 받아서 작업할 디렉토리 지정
+          path: ${{ env.MANIFEST_WORK_DIR }}
+      - name: update image tag
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$IMAGE_NAME
+          cd $MANIFEST_WORK_DIR/$MANIFEST_PATH
+          sed -i "s|image: ${IMAGE}:.*|image: ${IMAGE}:${GITHUB_RUN_NUMBER}|" deployment.yaml
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git commit -am "Deploy ${IMAGE_NAME}:${GITHUB_RUN_NUMBER}"
+          git push
